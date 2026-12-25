@@ -1,7 +1,7 @@
 # Protobuf Backup Serialization and Wire Compatibility
 
 - **Date**: 2021-03-03
-- **Status**: Accepted
+- **Status**: Superseded by 2026-12-25-protobuf-backup-typescript-codec.md *(wire format preserved; legacy Android modules only until cutover)*
 
 ## Context
 

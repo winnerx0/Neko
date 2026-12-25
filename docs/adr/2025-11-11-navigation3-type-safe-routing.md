@@ -1,7 +1,7 @@
 # Type-Safe App Navigation with AndroidX Navigation 3
 
 - **Date**: 2025-11-11
-- **Status**: Accepted
+- **Status**: Superseded by 2026-12-25-react-native-platform-migration.md *(legacy Android modules only until cutover)*
 
 ## Context
 

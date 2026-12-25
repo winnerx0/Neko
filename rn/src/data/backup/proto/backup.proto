@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package neko.backup;
+
+// Wire contract matching eu.kanade.tachiyomi.data.backup.models.*
+// Do not reuse, remove, or renumber any shipped field number.
+
+message Backup {
+  repeated BackupManga backup_manga = 1;
+  repeated BackupCategory backup_categories = 2;
+}
+
+message BackupCategory {
+  string name = 1;
+  int32 order = 2;
+  // Field 3 was updateInterval in 1.x (unused in 0.x).
+  int32 flags = 100;
+  // J2K char encoded as uint32 code unit.
+  optional uint32 manga_sort = 800;
+}
+
+message BackupChapter {
+  string url = 1;
+  string name = 2;
+  optional string scanlator = 3;
+  bool read = 4;
+  bool bookmark = 5;
+  int32 last_page_read = 6;
+  int64 date_fetch = 7;
+  int64 date_upload = 8;
+  float chapter_number = 9;
+  int32 source_order = 10;
+
+  // J2K value.
+  int32 pages_left = 800;
+
+  // Neko values.
+  optional string uploader = 905;
+  bool is_unavailable = 906;
+  int32 smart_order = 907;
+}
+
+// Note: Legacy Kotlin BrokenBackupHistory uses @ProtoNumber(0) for url, which
+// is invalid in standard proto3 syntax. Phase 5's binary decoder handles
+// legacy broken history entries separately if encountered in old archives.
+message BackupHistory {
+  string url = 1;
+  int64 last_read = 2;
+  int64 read_duration = 3;
+}
+
+message BackupMergeManga {
+  string url = 1;
+  string title = 2;
+  string cover_url = 3;
+  int32 merge_type = 4;
+}
+
+message BackupTracking {
+  int32 sync_id = 1;
+  int64 library_id = 2;
+  int32 media_id_int = 3 [deprecated = true];
+  string tracking_url = 4;
+  string title = 5;
+  float last_chapter_read = 6;
+  int32 total_chapters = 7;
+  float score = 8;
+  int32 status = 9;
+  int64 started_reading_date = 10;
+  int64 finished_reading_date = 11;
+  int64 media_id = 100;
+}
+
+message BackupManga {
+  int64 source = 1;
+  string url = 2;
+  string title = 3;
+  optional string artist = 4;
+  optional string author = 5;
+  optional string description = 6;
+  repeated string genre = 7;
+  int32 status = 8;
+  optional string thumbnail_url = 9;
+  int64 date_added = 13;
+  int32 viewer = 14;
+  repeated BackupChapter chapters = 16;
+  repeated int32 categories = 17;
+  repeated BackupTracking tracking = 18;
+
+  bool favorite = 100;
+  int32 chapter_flags = 101;
+  // Field 102 holds legacy BrokenBackupHistory (contains proto tag 0 in Kotlin).
+  optional int32 viewer_flags = 103;
+  repeated BackupHistory history = 104;
+
+  // J2K value.
+  optional string custom_title = 800;
+
+  // Neko values.
+  optional string merged_manga_url = 900 [deprecated = true];
+  optional string scanlator_filter = 901;
+  optional string merged_manga_image_url = 902 [deprecated = true];
+  optional string alternative_artwork = 903;
+  repeated BackupMergeManga merge_manga_list = 904;
+}

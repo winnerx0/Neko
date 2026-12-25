@@ -11,18 +11,50 @@ concurrency:
 
 jobs:
   validate_gradle_wrapper:
-    name: Validate Gradle Wrapper
+    name: Validate Gradle Wrappers
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      - name: Validate Gradle Wrapper
+      - name: Validate Gradle Wrappers
         uses: gradle/actions/wrapper-validation@v6
 
+  js_checks:
+    name: RN Typecheck, Lint & Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rn
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: rn/.nvmrc
+          cache: npm
+          cache-dependency-path: rn/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check TypeScript types
+        run: npm run typecheck
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run Jest unit tests
+        run: npm test -- --ci
+
   build_test_and_release:
-    name: Build and Update Draft Release
-    needs: validate_gradle_wrapper
+    name: Build RN App and Update Draft Release
+    needs: [validate_gradle_wrapper, js_checks]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -34,37 +66,46 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up JDK 25
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: rn/.nvmrc
+          cache: npm
+          cache-dependency-path: rn/package-lock.json
+
+      - name: Set up JDK 17
         uses: actions/setup-java@v6
         with:
-          distribution: 'temurin'
-          java-version: '25'
-
-      - name: Install Android Build Tools
-        run: echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;29.0.3"
+          distribution: temurin
+          java-version: 17
 
       - name: Setup Gradle and Enable Caching
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
+      - name: Install dependencies
+        run: npm ci
+        working-directory: rn
 
-      - name: Write google-services.json
+      - name: Write google-services.json (if configured)
+        if: env.HAS_GOOGLE_SERVICE_JSON == 'true'
+        env:
+          HAS_GOOGLE_SERVICE_JSON: ${{ secrets.GOOGLE_SERVICE_JSON != '' }}
         uses: DamianReeves/write-file-action@v1.3
         with:
-          path: app/google-services.json
+          path: rn/android/app/google-services.json
           contents: ${{ secrets.GOOGLE_SERVICE_JSON }}
 
-      - name: Build App
-        run: ./gradlew assembleStandardRelease
+      - name: Build RN Release APKs (Split ABIs)
+        run: ./gradlew assembleRelease -PenableAbiSplits=true
+        working-directory: rn/android
 
       - name: Sign APKs
         id: sign_app
         uses: r0adkll/sign-android-release@v1
         with:
-          releaseDirectory: app/build/outputs/apk/standard/release
+          releaseDirectory: rn/android/app/build/outputs/apk/release
           signingKeyBase64: ${{ secrets.SIGNING_KEY }}
           alias: ${{ secrets.KEY_ALIAS }}
           keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -73,16 +114,15 @@ jobs:
       - name: Prepare Release Artifacts and Checksums
         id: prep_artifacts
         run: |
-          RELEASE_DIR="app/build/outputs/apk/standard/release"
+          RELEASE_DIR="rn/android/app/build/outputs/apk/release"
           echo "--- Files in release directory ---"
           ls -l "$RELEASE_DIR"
           echo "------------------------------------"
-          # Move and rename the files using the correct path.
-          mv "$RELEASE_DIR"/*universal-release-unsigned-signed.apk neko-universal.apk
-          mv "$RELEASE_DIR"/*arm64-v8a-release-unsigned-signed.apk neko-arm64-v8a.apk
-          mv "$RELEASE_DIR"/*armeabi-v7a-release-unsigned-signed.apk neko-armeabi-v7a.apk
-          mv "$RELEASE_DIR"/*x86-release-unsigned-signed.apk neko-x86.apk
-          mv "$RELEASE_DIR"/*x86_64-release-unsigned-signed.apk neko-x86_64.apk
+          mv "$RELEASE_DIR"/*universal-release*-signed.apk neko-universal.apk
+          mv "$RELEASE_DIR"/*arm64-v8a-release*-signed.apk neko-arm64-v8a.apk
+          mv "$RELEASE_DIR"/*armeabi-v7a-release*-signed.apk neko-armeabi-v7a.apk
+          mv "$RELEASE_DIR"/*x86-release*-signed.apk neko-x86.apk
+          mv "$RELEASE_DIR"/*x86_64-release*-signed.apk neko-x86_64.apk
           {
             echo 'sha_table<<EOF'
             echo ""
@@ -90,9 +130,9 @@ jobs:
             echo "| Variant     | SHA-256 Checksum |"
             echo "|:------------|:-----------------|"
             for apk in *.apk; do
-            variant=$(echo "$apk" | sed -e 's/neko-//' -e 's/.apk//')
-            checksum=$(sha256sum "$apk" | awk '{ print $1 }')
-            echo "| \`$variant\` | \`$checksum\` |"
+              variant=$(echo "$apk" | sed -e 's/neko-//' -e 's/.apk//')
+              checksum=$(sha256sum "$apk" | awk '{ print $1 }')
+              echo "| \`$variant\` | \`$checksum\` |"
             done
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
@@ -109,20 +149,19 @@ jobs:
         id: custom_changelog
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -e
           chmod +x ./.github/scripts/generate_changelog.sh
           current_sha=$(git rev-parse --short HEAD)
-          echo "CURRENT_SHA=$current_sha" >> $GITHUB_ENV
-          prev_release_sha=$(git rev-list -n 1 ${{ steps.last_release.outputs.release }})
+          echo "CURRENT_SHA=$current_sha" >> "$GITHUB_ENV"
+          prev_release_sha=$(git rev-list -n 1 "${{ steps.last_release.outputs.release }}")
           echo "The previous release SHA is: -->$prev_release_sha<--"
-          echo "The current SHA is: -->current_sha<--"
-          echo "Url to compare: https://api.github.com/repos/nekomangaorg/neko/compare/$prev_release_sha...$current_sha"
+          echo "The current SHA is: -->$current_sha<--"
+          echo "Url to compare: https://api.github.com/repos/${GITHUB_REPOSITORY}/compare/$prev_release_sha...$current_sha"
 
-          # Call the script with the correct start and end SHAs
-          CHANGELOG_CONTENT=$(./.github/scripts/generate_changelog.sh $prev_release_sha $current_sha)
+          CHANGELOG_CONTENT=$(./.github/scripts/generate_changelog.sh "$prev_release_sha" "$current_sha")
 
-          # Set the multiline output for the release step
           {
             echo 'changelog_body<<EOF'
             echo "$CHANGELOG_CONTENT"

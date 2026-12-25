@@ -1,7 +1,7 @@
 # ViewModel Domain Controller Decomposition
 
 - **Date**: 2026-12-24
-- **Status**: Accepted
+- **Status**: Superseded by 2026-12-25-react-native-platform-migration.md *(legacy Android modules only until cutover)*
 
 ## Context
 

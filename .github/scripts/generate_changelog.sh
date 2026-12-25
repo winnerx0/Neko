@@ -6,9 +6,10 @@ if [ -z "$GITHUB_TOKEN" ]; then
   exit 1
 fi
 
+REPO="${GITHUB_REPOSITORY:-nekomangaorg/neko}"
 OUTPUT=$(curl -s -f -H "Authorization: token $GITHUB_TOKEN" \
   -H "Accept: application/vnd.github.com/v3+json" \
-  "https://api.github.com/repos/nekomangaorg/neko/compare/$1...$2" \
+  "https://api.github.com/repos/${REPO}/compare/$1...$2" \
   | jq -r '
     # --- Normalization and Sorting Helpers ---
 
