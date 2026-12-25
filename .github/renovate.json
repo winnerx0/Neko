@@ -5,5 +5,19 @@
     "config:base",
     ":semanticCommitTypeAll(chore)",
     ":semanticCommitScopeDisabled"
+  ],
+  "packageRules": [
+    {
+      "groupName": "react native ecosystem",
+      "matchManagers": ["npm"],
+      "matchPackagePatterns": ["^react$", "^react-native", "^@react-native"],
+      "groupSlug": "react-native"
+    },
+    {
+      "groupName": "js lint and test tooling",
+      "matchManagers": ["npm"],
+      "matchPackagePatterns": ["^eslint", "^@typescript-eslint", "^prettier", "^jest", "^@testing-library"],
+      "groupSlug": "js-tooling"
+    }
   ]
 }

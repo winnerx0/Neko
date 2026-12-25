@@ -1,7 +1,7 @@
 # Dependency Injection with Injekt and Constructor Defaults
 
 - **Date**: 2016-06-14
-- **Status**: Accepted
+- **Status**: Superseded by 2026-12-25-react-native-platform-migration.md *(legacy Android modules only until cutover)*
 
 ## Context
 

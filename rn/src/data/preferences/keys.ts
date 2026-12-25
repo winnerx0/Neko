@@ -1,0 +1,43 @@
+/**
+ * Preference keys ported from eu.kanade.tachiyomi.data.preference.PreferenceKeys.
+ * Keep key strings stable for backup and migration compatibility.
+ */
+export const PreferenceKeys = {
+  theme: 'pref_theme_key',
+  nightMode: 'night_mode',
+  lightTheme: 'light_theme',
+  darkTheme: 'dark_theme',
+  startingTab: 'starting_tab',
+  backToStart: 'back_to_start',
+  deniedA11FilePermission: 'denied_a11_file_permission',
+  showNavigationOverlayNewUser: 'reader_navigation_overlay_new_user',
+  showNavigationOverlayNewUserWebtoon:
+    'reader_navigation_overlay_new_user_webtoon',
+  catalogueAsList: 'pref_display_catalogue_as_list',
+  catalogueShowLibrary: 'pref_display_catalogue_already_in_library',
+  catalogueDisplayMode: 'catalogue_display_mode',
+  removeAfterReadSlots: 'remove_after_read_slots',
+  deleteRemovedChapters: 'delete_removed_chapters',
+  dateFormat: 'app_date_format',
+  openLinksInBrowser: 'open_links_in_browser',
+  showDLsInRecents: 'show_dls_in_recents',
+  showRemHistoryInRecents: 'show_rem_history_in_recents',
+  showReadInAllRecents: 'show_read_in_all_recents',
+  showTitleFirstInRecents: 'show_title_first_in_recents',
+  groupChaptersHistory: 'group_chapters_history',
+  historyChapterGrouping: 'history_chapter_grouping',
+  showUpdatedTime: 'show_updated_time',
+  groupChaptersUpdates: 'group_chapters_updates',
+  showSeriesInShortcuts: 'show_series_shortcuts',
+  openChapterInShortcuts: 'open_chapter_shortcuts',
+  shouldAutoUpdate: 'should_auto_update',
+  autoAddTracker: 'auto_add_tracker',
+  thumbnailQuality: 'mangadex_thumbnail_quality',
+  trackUsername: (syncId: number) => `pref_mangasync_username_${syncId}`,
+  trackPassword: (syncId: number) => `pref_mangasync_password_${syncId}`,
+  trackToken: (syncId: number) => `track_token_${syncId}`,
+  sourceUsername: (sourceId: number) => `pref_source_username_${sourceId}`,
+  sourcePassword: (sourceId: number) => `pref_source_password_${sourceId}`,
+  sourceUrl: (sourceId: number) => `pref_source_url_${sourceId}`,
+  sourceWafCookie: (sourceId: number) => `pref_source_waf_cookie_${sourceId}`,
+} as const;

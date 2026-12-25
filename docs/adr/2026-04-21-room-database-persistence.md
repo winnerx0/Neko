@@ -1,7 +1,7 @@
 # Local Persistence with AndroidX Room and Exported Schemas
 
 - **Date**: 2026-04-21
-- **Status**: Accepted
+- **Status**: Superseded by 2026-12-25-react-native-platform-migration.md *(legacy Android modules only until cutover)*
 
 ## Context
 

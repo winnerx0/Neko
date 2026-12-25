@@ -14,10 +14,12 @@ This folder stores software design decisions for Neko and the reasons for each d
 | Date | Status | Title |
 | :--- | :--- | :--- |
 | — | Template | [ADR Template](template.md) |
-| 2016-06-14 | Accepted | [Dependency Injection with Injekt and Constructor Defaults](2016-06-14-injekt-dependency-injection.md) |
-| 2021-03-03 | Accepted | [Protobuf Backup Serialization and Wire Compatibility](2021-03-03-protobuf-backup-serialization.md) |
-| 2022-09-15 | Accepted | [Typed Network Error Pipeline with Sandwich and kotlin-result](2022-09-15-sandwich-kotlin-result-network-errors.md) |
-| 2025-08-15 | Accepted | [Image Loading with Coil 3](2025-08-15-coil3-image-loading.md) |
-| 2025-11-11 | Accepted | [Type-Safe App Navigation with AndroidX Navigation 3](2025-11-11-navigation3-type-safe-routing.md) |
-| 2026-04-21 | Accepted | [Local Persistence with AndroidX Room and Exported Schemas](2026-04-21-room-database-persistence.md) |
-| 2026-12-24 | Accepted | [ViewModel Domain Controller Decomposition](2026-12-24-viewmodel-domain-controller-decomposition.md) |
+| 2016-06-14 | Superseded | [Dependency Injection with Injekt and Constructor Defaults](2016-06-14-injekt-dependency-injection.md) |
+| 2021-03-03 | Superseded | [Protobuf Backup Serialization and Wire Compatibility](2021-03-03-protobuf-backup-serialization.md) |
+| 2022-09-15 | Superseded | [Typed Network Error Pipeline with Sandwich and kotlin-result](2022-09-15-sandwich-kotlin-result-network-errors.md) |
+| 2025-08-15 | Superseded | [Image Loading with Coil 3](2025-08-15-coil3-image-loading.md) |
+| 2025-11-11 | Superseded | [Type-Safe App Navigation with AndroidX Navigation 3](2025-11-11-navigation3-type-safe-routing.md) |
+| 2026-04-21 | Superseded | [Local Persistence with AndroidX Room and Exported Schemas](2026-04-21-room-database-persistence.md) |
+| 2026-12-24 | Superseded | [ViewModel Domain Controller Decomposition](2026-12-24-viewmodel-domain-controller-decomposition.md) |
+| 2026-12-25 | Accepted | [React Native Platform Migration](2026-12-25-react-native-platform-migration.md) |
+| 2026-12-25 | Accepted | [Protobuf Backup Codec in TypeScript](2026-12-25-protobuf-backup-typescript-codec.md) |

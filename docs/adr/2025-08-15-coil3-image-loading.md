@@ -1,7 +1,7 @@
 # Image Loading with Coil 3
 
 - **Date**: 2025-08-15
-- **Status**: Accepted
+- **Status**: Superseded by 2026-12-25-react-native-platform-migration.md *(legacy Android modules only until cutover)*
 
 ## Context
 
